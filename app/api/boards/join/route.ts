@@ -1,3 +1,4 @@
+import { safeErrorMessage } from '@/lib/safe-error';
 import { sql } from '@/lib/db';
 import { NextResponse } from 'next/server';
 import { loadBoardActor } from '@/lib/board-actor';
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ boardId: board.id, title: board.title });
   } catch (err) {
-    console.error('Failed to join board:', err);
+    console.error('Failed to join board:', safeErrorMessage(err));
     return NextResponse.json({ error: 'Something went wrong' }, { status: 500 });
   }
 }

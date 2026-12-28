@@ -1,3 +1,4 @@
+import { safeErrorMessage } from './safe-error';
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 
@@ -56,7 +57,7 @@ export async function rateLimitOr429(
     ({ success } = await limiter.limit(clientIp(request)));
   } catch (err) {
     // Upstash outage or network error: fail open so the limiter can never take the API down.
-    console.error('[rate-limit] limiter error, failing open:', err instanceof Error ? err.message : err);
+    console.error('[rate-limit] limiter error, failing open:', safeErrorMessage(err));
     return null;
   }
   if (success) return null;

@@ -5,6 +5,7 @@ import { Pool } from '@neondatabase/serverless';
 import { ANTI_BOT_HEADERS, TURNSTILE_DEV_KEYS } from './anti-bot/constants';
 import { decodeAndValidateHoneypot } from './anti-bot/honeypot';
 import { sendPasswordResetEmail } from './email';
+import { safeErrorMessage } from './safe-error';
 
 const CAPTCHA_PROTECTED_PATHS = new Set([
   '/sign-up/email',
@@ -31,8 +32,14 @@ let _auth: any = null;
 
 function getAuth() {
   if (!_auth) {
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    // pg emits the failing client alongside the error; log only the message, never the
+    // client/pool (its config holds the connection string and password).
+    pool.on('error', (err: unknown) => {
+      console.error('[db] pool error:', safeErrorMessage(err));
+    });
     _auth = betterAuth({
-      database: new Pool({ connectionString: process.env.DATABASE_URL }),
+      database: pool,
       emailAndPassword: {
         enabled: true,
         sendResetPassword: async ({ user, url }: { user: { email: string }; url: string }) => {

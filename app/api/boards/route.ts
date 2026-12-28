@@ -1,3 +1,4 @@
+import { safeErrorMessage } from '@/lib/safe-error';
 import { sqlTransaction } from '@/lib/db';
 import { nanoid } from 'nanoid';
 import { NextResponse } from 'next/server';
@@ -64,7 +65,7 @@ export async function POST(request: Request) {
     setParticipantCookie(res, id, creatorId);
     return res;
   } catch (err) {
-    console.error('Failed to create board:', err);
+    console.error('Failed to create board:', safeErrorMessage(err));
     return NextResponse.json({ error: 'Failed to create board' }, { status: 500 });
   }
 }
